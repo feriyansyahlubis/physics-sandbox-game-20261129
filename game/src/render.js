@@ -612,11 +612,13 @@ export function createRenderer(canvas) {
     context.fillText(challenge ? challenge.name : 'Free Build', 205, 16);
 
     const stats = [
-      `💰 $${world.budget - world.spent}`,
       `★ ${world.score}`,
       `▣ ${world.bodies.filter((b) => !b.static).length} parts`,
       `${state.fps} FPS`,
     ];
+    // Demolition has no build budget — showing "$0" there reads like the
+    // player is broke, so the money stat only appears when a budget exists.
+    if (world.budget > 0) stats.unshift(`💰 $${world.budget - world.spent}`);
     if (world.mode === 'demolition') stats.push(`💣 ${world.cannonballs} balls`);
     context.textAlign = 'right';
     context.fillStyle = PALETTE.text;
@@ -905,7 +907,12 @@ export function createRenderer(canvas) {
     wrapText(world.statusMessage, panel.x + 30, panel.y + 160, panel.w - 60, 22);
     context.fillStyle = PALETTE.muted;
     context.font = '15px ' + FONT;
-    context.fillText(`Score: ${world.score}   •   Spent: $${world.spent} of $${world.budget}`, FIELD.width / 2, panel.y + 200);
+    // Modes without a build budget (Demolition) show just the score — there
+    // is no "Spent $0 of $0" to report.
+    const scoreLine = world.budget > 0
+      ? `Score: ${world.score}   •   Spent: $${world.spent} of $${world.budget}`
+      : `Score: ${world.score}`;
+    context.fillText(scoreLine, FIELD.width / 2, panel.y + 200);
     // Buttons.
     const buttons = [
       { id: 'retry', label: '↻ Play Again', x: panel.x + 40 },
